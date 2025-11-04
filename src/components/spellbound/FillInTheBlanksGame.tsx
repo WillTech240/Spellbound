@@ -111,7 +111,7 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     <Card className="w-full max-w-2xl text-center">
       <CardHeader>
         <CardTitle className="font-headline text-3xl">Fill in the Blanks - Level {level}</CardTitle>
-        <CardDescription>Complete the word by typing the missing letters.</CardDescription>
+        <CardDescription>Complete the word by typing the missing letters. ({currentIndex + 1} of {shuffledWords.length})</CardDescription>
         <Progress value={((currentIndex + 1) / shuffledWords.length) * 100} className="mt-2" />
       </CardHeader>
       <CardContent className="space-y-6">
@@ -178,3 +178,5 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     </Card>
   );
 }
+
+    

@@ -78,7 +78,7 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
     <Card className="w-full max-w-md text-center">
       <CardHeader>
         <CardTitle className="font-headline text-3xl">Spelling Bee - Level {level}</CardTitle>
-        <CardDescription>Listen to the word and type the correct spelling.</CardDescription>
+        <CardDescription>Listen to the word and type the correct spelling. ({currentIndex + 1} of {shuffledWords.length})</CardDescription>
         <Progress value={((currentIndex + 1) / shuffledWords.length) * 100} className="mt-2" />
       </CardHeader>
       <CardContent className="space-y-4">
@@ -116,3 +116,5 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
     </Card>
   );
 }
+
+    
