@@ -3,6 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase';
+import { BottomNav } from '@/components/spellbound/BottomNav';
 
 export const metadata: Metadata = {
   title: 'Spellbound',
@@ -23,7 +24,10 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background')}>
         <FirebaseClientProvider>
-          {children}
+          <div className="pb-20">
+            {children}
+          </div>
+          <BottomNav />
         </FirebaseClientProvider>
         <Toaster />
       </body>

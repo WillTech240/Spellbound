@@ -12,6 +12,8 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { generateFillInBlanksClue } from '@/ai/flows/fill-in-blanks-clue';
 import { cn } from '@/lib/utils';
+import { useFirestore, useUser } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 type SpellingGameProps = {
   words: string[];
@@ -24,6 +26,9 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
   const { speak, isSupported } = useSpeechSynthesis();
   const { toast } = useToast();
   const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
+  
+  const { user } = useUser();
+  const firestore = useFirestore();
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userInput, setUserInput] = useState('');
@@ -60,12 +65,33 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
     speak({ text: currentWord });
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!userInput.trim()) return;
     const correct = userInput.trim().toLowerCase() === currentWord;
     setIsCorrect(correct);
     setIsSubmitted(true);
+
+    if (user && firestore) {
+      try {
+        const attemptsRef = collection(firestore, 'users', user.uid, 'spellingAttempts');
+        await addDoc(attemptsRef, {
+          word: currentWord,
+          attemptedSpelling: userInput.trim().toLowerCase(),
+          isCorrect: correct,
+          timestamp: serverTimestamp(),
+          level: level,
+          difficulty: words.includes('beautiful') ? 'hard' : words.includes('apple') ? 'medium' : 'easy'
+        });
+      } catch (error) {
+        console.error("Error saving spelling attempt:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not save your attempt history.'
+        });
+      }
+    }
   };
 
   const handleNextWord = () => {

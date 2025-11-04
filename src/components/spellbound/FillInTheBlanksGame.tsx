@@ -11,6 +11,8 @@ import { useToast } from '@/hooks/use-toast';
 import { generateFillInBlanksClue } from '@/ai/flows/fill-in-blanks-clue';
 import { cn } from '@/lib/utils';
 import { useSpeechSynthesis } from '@/hooks/use-speech-synthesis';
+import { useFirestore, useUser } from '@/firebase';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -26,6 +28,9 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
   const { toast } = useToast();
   const { speak, isSupported } = useSpeechSynthesis();
   const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
+
+  const { user } = useUser();
+  const firestore = useFirestore();
   
   const [currentIndex, setCurrentIndex] = useState(0);
   const [wordWithBlanks, setWordWithBlanks] = useState<(string | null)[]>([]);
@@ -34,6 +39,7 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
   const [isCorrect, setIsCorrect] = useState(false);
   const [clue, setClue] = useState<string | null>(null);
   const [isClueLoading, setIsClueLoading] = useState(false);
+  const [clueUsed, setClueUsed] = useState(false);
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -57,6 +63,7 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     setIsSubmitted(false);
     setIsCorrect(false);
     setClue(null);
+    setClueUsed(false);
     inputRefs.current = [];
     if (currentWord) {
       setTimeout(() => {
@@ -92,11 +99,33 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     }
   };
   
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const filledWord = wordWithBlanks.map((char, index) => char ?? userInputs[index]).join('');
     const correct = filledWord === currentWord;
     setIsCorrect(correct);
     setIsSubmitted(true);
+
+    if (user && firestore) {
+      try {
+        const attemptsRef = collection(firestore, 'users', user.uid, 'fillInBlankAttempts');
+        await addDoc(attemptsRef, {
+          word: currentWord,
+          attemptedAnswer: filledWord,
+          isCorrect: correct,
+          timestamp: serverTimestamp(),
+          clueUsed: clueUsed,
+          level: level,
+          difficulty: difficulty,
+        });
+      } catch (error) {
+        console.error("Error saving fill-in-the-blank attempt:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: 'Could not save your attempt history.'
+        });
+      }
+    }
   };
 
   const handleNextWord = () => {
@@ -113,6 +142,7 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
 
   const handleGetClue = async () => {
     setIsClueLoading(true);
+    setClueUsed(true);
     setClue(null);
     try {
       const result = await generateFillInBlanksClue({ word: currentWord });

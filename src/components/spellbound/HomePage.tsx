@@ -56,7 +56,7 @@ export function HomePage() {
     };
 
     loadProgress();
-  }, [user, isUserLoading, firestore]);
+  }, [user, isUserLoading, firestore, toast]);
 
   const handleLevelComplete = async () => {
     if (difficulty && level) {
@@ -119,21 +119,23 @@ export function HomePage() {
   if (difficulty) {
     const highestCompleted = completedLevels[difficulty] || 0;
     return (
-      <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
-        <Header />
-        <LevelGrid
-          onSelect={handleLevelSelect}
-          onBack={handleBackToDifficulty}
-          difficulty={difficulty}
-          highestCompletedLevel={highestCompleted}
-        />
+      <main className="min-h-screen flex flex-col items-center p-4 bg-background">
+        <div className="w-full max-w-4xl mx-auto pt-8">
+          <Header />
+          <LevelGrid
+            onSelect={handleLevelSelect}
+            onBack={handleBackToDifficulty}
+            difficulty={difficulty}
+            highestCompletedLevel={highestCompleted}
+          />
+        </div>
       </main>
     );
   }
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
-       <div className="absolute top-4 right-4">
+       <div className="absolute top-4 right-4 z-10">
         <AuthButton />
       </div>
       <Header />

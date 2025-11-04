@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { Baby, Brain, GraduationCap, Lock } from 'lucide-react';
+import { Baby, Brain, GraduationCap, Lock, ArrowLeft } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -49,8 +49,15 @@ export function LevelGrid({ onSelect, onBack, difficulty, highestCompletedLevel 
   return (
     <Card className="w-full max-w-2xl">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl text-center">Select a Level</CardTitle>
-        <CardDescription className="text-center capitalize">{difficulty} Difficulty</CardDescription>
+        <div className="relative flex justify-center items-center">
+            <Button variant="ghost" size="icon" onClick={onBack} className="absolute left-0">
+                <ArrowLeft />
+            </Button>
+            <div className="text-center">
+                <CardTitle className="font-headline text-2xl">Select a Level</CardTitle>
+                <CardDescription className="capitalize">{difficulty} Difficulty</CardDescription>
+            </div>
+        </div>
       </CardHeader>
       <CardContent>
         <TooltipProvider>
@@ -86,9 +93,6 @@ export function LevelGrid({ onSelect, onBack, difficulty, highestCompletedLevel 
             })}
           </div>
         </TooltipProvider>
-        <Button variant="link" onClick={onBack} className="mt-4">
-          Back to difficulty selection
-        </Button>
       </CardContent>
     </Card>
   );
