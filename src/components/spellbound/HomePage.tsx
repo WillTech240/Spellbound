@@ -5,8 +5,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SpellingGame } from './SpellingGame';
 import { FillInTheBlanksGame } from './FillInTheBlanksGame';
-import { LevelSelector } from './LevelSelector';
+import { LevelSelector, LevelGrid } from './LevelSelector';
 import { Header } from './Header';
+import { wordsByDifficulty } from '@/lib/words';
 
 type GameMode = 'spelling' | 'fill-in-the-blanks';
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -14,25 +15,45 @@ type Difficulty = 'easy' | 'medium' | 'hard';
 export function HomePage() {
   const [mode, setMode] = useState<GameMode>('spelling');
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
+  const [level, setLevel] = useState<number | null>(null);
 
-  const handleLevelSelect = (level: Difficulty) => {
-    setDifficulty(level);
+  const handleDifficultySelect = (selectedDifficulty: Difficulty) => {
+    setDifficulty(selectedDifficulty);
+  };
+
+  const handleLevelSelect = (selectedLevel: number) => {
+    setLevel(selectedLevel);
   };
 
   const handleExitGame = () => {
-    setDifficulty(null);
+    setLevel(null);
   };
+  
+  const handleBackToDifficulty = () => {
+    setDifficulty(null);
+    setLevel(null);
+  };
+
+  if (difficulty && level) {
+    const wordsForLevel = wordsByDifficulty[difficulty][level - 1];
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
+        {mode === 'spelling' ? (
+          <SpellingGame words={wordsForLevel} level={level} onExit={handleExitGame} />
+        ) : (
+          <FillInTheBlanksGame words={wordsForLevel} level={level} difficulty={difficulty} onExit={handleExitGame} />
+        )}
+      </main>
+    );
+  }
 
   if (difficulty) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
-        {mode === 'spelling' ? (
-          <SpellingGame difficulty={difficulty} onExit={handleExitGame} />
-        ) : (
-          <FillInTheBlanksGame difficulty={difficulty} onExit={handleExitGame} />
-        )}
+        <Header />
+        <LevelGrid onSelect={handleLevelSelect} onBack={handleBackToDifficulty} difficulty={difficulty} />
       </main>
-    );
+    )
   }
 
   return (
@@ -50,7 +71,7 @@ export function HomePage() {
               <TabsTrigger value="fill-in-the-blanks">Fill in the Blanks</TabsTrigger>
             </TabsList>
           </Tabs>
-          <LevelSelector onSelect={handleLevelSelect} />
+          <LevelSelector onSelect={handleDifficultySelect} />
         </CardContent>
       </Card>
     </main>

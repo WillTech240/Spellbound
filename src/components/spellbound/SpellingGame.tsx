@@ -3,7 +3,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ArrowLeft, ArrowRight, Volume2 } from 'lucide-react';
 import { useSpeechSynthesis } from '@/hooks/use-speech-synthesis';
-import { wordsByDifficulty } from '@/lib/words';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,24 +11,23 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
-type Difficulty = 'easy' | 'medium' | 'hard';
-
 type SpellingGameProps = {
-  difficulty: Difficulty;
+  words: string[];
+  level: number;
   onExit: () => void;
 };
 
-export function SpellingGame({ difficulty, onExit }: SpellingGameProps) {
+export function SpellingGame({ words, level, onExit }: SpellingGameProps) {
   const { speak, isSupported } = useSpeechSynthesis();
   const { toast } = useToast();
-  const words = useMemo(() => [...wordsByDifficulty[difficulty]].sort(() => 0.5 - Math.random()), [difficulty]);
+  const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userInput, setUserInput] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
 
-  const currentWord = words[currentIndex];
+  const currentWord = shuffledWords[currentIndex];
 
   useEffect(() => {
     if (!isSupported) {
@@ -61,7 +59,7 @@ export function SpellingGame({ difficulty, onExit }: SpellingGameProps) {
   };
 
   const handleNextWord = () => {
-    if (currentIndex < words.length - 1) {
+    if (currentIndex < shuffledWords.length - 1) {
       setCurrentIndex(currentIndex + 1);
       setUserInput('');
       setIsSubmitted(false);
@@ -69,7 +67,7 @@ export function SpellingGame({ difficulty, onExit }: SpellingGameProps) {
     } else {
       toast({
         title: "Congratulations!",
-        description: "You've completed all the words for this level.",
+        description: `You've completed level ${level}.`,
       });
       onExit();
     }
@@ -78,9 +76,9 @@ export function SpellingGame({ difficulty, onExit }: SpellingGameProps) {
   return (
     <Card className="w-full max-w-md text-center">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl">Spelling Bee</CardTitle>
+        <CardTitle className="font-headline text-3xl">Spelling Bee - Level {level}</CardTitle>
         <CardDescription>Listen to the word and type the correct spelling.</CardDescription>
-        <Progress value={((currentIndex + 1) / words.length) * 100} className="mt-2" />
+        <Progress value={((currentIndex + 1) / shuffledWords.length) * 100} className="mt-2" />
       </CardHeader>
       <CardContent className="space-y-4">
         <Button onClick={handlePronounce} size="lg" className="w-full">

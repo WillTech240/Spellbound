@@ -2,6 +2,7 @@
 
 import { Button } from '@/components/ui/button';
 import { Baby, Brain, GraduationCap } from 'lucide-react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -9,7 +10,7 @@ type LevelSelectorProps = {
   onSelect: (level: Difficulty) => void;
 };
 
-const levels: { name: Difficulty; icon: React.ElementType; label: string }[] = [
+const difficulties: { name: Difficulty; icon: React.ElementType; label: string }[] = [
   { name: 'easy', icon: Baby, label: 'Easy' },
   { name: 'medium', icon: GraduationCap, label: 'Medium' },
   { name: 'hard', icon: Brain, label: 'Hard' },
@@ -20,7 +21,7 @@ export function LevelSelector({ onSelect }: LevelSelectorProps) {
     <div className="space-y-4">
       <h3 className="text-center font-semibold text-muted-foreground">Select a Difficulty</h3>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {levels.map((level) => (
+        {difficulties.map((level) => (
           <Button
             key={level.name}
             variant="outline"
@@ -33,5 +34,39 @@ export function LevelSelector({ onSelect }: LevelSelectorProps) {
         ))}
       </div>
     </div>
+  );
+}
+
+type LevelGridProps = {
+  onSelect: (level: number) => void;
+  onBack: () => void;
+  difficulty: Difficulty;
+};
+
+export function LevelGrid({ onSelect, onBack, difficulty }: LevelGridProps) {
+  return (
+    <Card className="w-full max-w-2xl">
+      <CardHeader>
+        <CardTitle className="font-headline text-2xl text-center">Select a Level</CardTitle>
+        <CardDescription className="text-center capitalize">{difficulty} Difficulty</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
+          {Array.from({ length: 15 }, (_, i) => i + 1).map((level) => (
+            <Button
+              key={level}
+              variant="outline"
+              className="h-16 text-xl"
+              onClick={() => onSelect(level)}
+            >
+              {level}
+            </Button>
+          ))}
+        </div>
+        <Button variant="link" onClick={onBack} className="mt-4">
+          Back to difficulty selection
+        </Button>
+      </CardContent>
+    </Card>
   );
 }

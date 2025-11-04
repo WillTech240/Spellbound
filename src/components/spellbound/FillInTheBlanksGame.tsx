@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { ArrowLeft, ArrowRight, Lightbulb, Loader2 } from 'lucide-react';
-import { wordsByDifficulty, createBlanks } from '@/lib/words';
+import { createBlanks } from '@/lib/words';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -14,13 +14,15 @@ import { cn } from '@/lib/utils';
 type Difficulty = 'easy' | 'medium' | 'hard';
 
 type FillInTheBlanksGameProps = {
+  words: string[];
+  level: number;
   difficulty: Difficulty;
   onExit: () => void;
 };
 
-export function FillInTheBlanksGame({ difficulty, onExit }: FillInTheBlanksGameProps) {
+export function FillInTheBlanksGame({ words, level, difficulty, onExit }: FillInTheBlanksGameProps) {
   const { toast } = useToast();
-  const words = useMemo(() => [...wordsByDifficulty[difficulty]].sort(() => 0.5 - Math.random()), [difficulty]);
+  const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
   
   const [currentIndex, setCurrentIndex] = useState(0);
   const [wordWithBlanks, setWordWithBlanks] = useState<(string | null)[]>([]);
@@ -32,7 +34,7 @@ export function FillInTheBlanksGame({ difficulty, onExit }: FillInTheBlanksGameP
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
-  const currentWord = words[currentIndex];
+  const currentWord = shuffledWords[currentIndex];
   const blankIndices = useMemo(() => wordWithBlanks.flatMap((char, index) => (char === null ? [index] : [])), [wordWithBlanks]);
 
   useEffect(() => {
@@ -76,12 +78,12 @@ export function FillInTheBlanksGame({ difficulty, onExit }: FillInTheBlanksGameP
   };
 
   const handleNextWord = () => {
-    if (currentIndex < words.length - 1) {
+    if (currentIndex < shuffledWords.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
       toast({
         title: "Congratulations!",
-        description: "You've completed all the words for this level.",
+        description: `You've completed level ${level}.`,
       });
       onExit();
     }
@@ -107,9 +109,9 @@ export function FillInTheBlanksGame({ difficulty, onExit }: FillInTheBlanksGameP
   return (
     <Card className="w-full max-w-2xl text-center">
       <CardHeader>
-        <CardTitle className="font-headline text-3xl">Fill in the Blanks</CardTitle>
+        <CardTitle className="font-headline text-3xl">Fill in the Blanks - Level {level}</CardTitle>
         <CardDescription>Complete the word by typing the missing letters.</CardDescription>
-        <Progress value={((currentIndex + 1) / words.length) * 100} className="mt-2" />
+        <Progress value={((currentIndex + 1) / shuffledWords.length) * 100} className="mt-2" />
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="flex justify-center items-center gap-2" aria-label={`Word to spell: ${currentWord.replace(/[a-z]/g, '_')}`}>
