@@ -23,7 +23,7 @@ type FillInTheBlanksGameProps = {
   level: number;
   difficulty: Difficulty;
   onExit: () => void;
-  onComplete: () => void;
+  onComplete: (score: number) => void;
 };
 
 export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComplete }: FillInTheBlanksGameProps) {
@@ -168,7 +168,7 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
         level={level}
         score={score}
         totalWords={shuffledWords.length}
-        onContinue={onComplete}
+        onContinue={() => onComplete(score)}
       />
     );
   }

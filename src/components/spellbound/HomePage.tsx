@@ -9,7 +9,7 @@ import { LevelSelector, LevelGrid } from './LevelSelector';
 import { Header } from './Header';
 import { wordsByDifficulty } from '@/lib/words';
 import { useUser, useFirestore } from '@/firebase';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc, increment } from 'firebase/firestore';
 import { AuthButton } from './AuthButton';
 import { toast } from '@/hooks/use-toast';
 
@@ -58,7 +58,7 @@ export function HomePage() {
     loadProgress();
   }, [user, isUserLoading, firestore, toast]);
 
-  const handleLevelComplete = async () => {
+  const handleLevelComplete = async (score: number) => {
     if (difficulty && level) {
       const newCompletedLevels = { ...completedLevels };
       const currentHighest = newCompletedLevels[difficulty] || 0;
@@ -69,7 +69,10 @@ export function HomePage() {
         if (user && firestore) {
           try {
             const userDocRef = doc(firestore, 'users', user.uid);
-            await setDoc(userDocRef, { progress: newCompletedLevels }, { merge: true });
+            await setDoc(userDocRef, { 
+              progress: newCompletedLevels,
+              totalScore: increment(score),
+            }, { merge: true });
           } catch (error) {
              console.error("Could not save progress to Firestore", error);
              toast({ variant: 'destructive', title: 'Error', description: 'Failed to save your progress.' });
@@ -79,6 +82,18 @@ export function HomePage() {
             localStorage.setItem('spellbound-progress-guest', JSON.stringify(newCompletedLevels));
           } catch (error) {
             console.error("Could not save guest progress", error);
+          }
+        }
+      } else {
+         if (user && firestore) {
+          try {
+            const userDocRef = doc(firestore, 'users', user.uid);
+            await setDoc(userDocRef, {
+              totalScore: increment(score),
+            }, { merge: true });
+          } catch (error) {
+             console.error("Could not save progress to Firestore", error);
+             toast({ variant: 'destructive', title: 'Error', description: 'Failed to save your progress.' });
           }
         }
       }

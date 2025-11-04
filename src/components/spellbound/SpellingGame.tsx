@@ -20,7 +20,7 @@ type SpellingGameProps = {
   words: string[];
   level: number;
   onExit: () => void;
-  onComplete: () => void;
+  onComplete: (score: number) => void;
 };
 
 export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameProps) {
@@ -132,7 +132,7 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
         level={level}
         score={score}
         totalWords={shuffledWords.length}
-        onContinue={onComplete}
+        onContinue={() => onComplete(score)}
       />
     );
   }

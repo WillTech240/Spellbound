@@ -33,7 +33,7 @@ export function LevelCompleteCard({ level, score, totalWords, onContinue }: Leve
       </CardHeader>
       <CardContent>
         <p className="text-4xl font-bold">{score} / {totalWords}</p>
-        <p className="text-muted-foreground">You scored {percentage}%</p>
+        <p className="text-muted-foreground">You scored {percentage}% and earned {score} points!</p>
       </CardContent>
       <CardFooter>
         <Button onClick={onContinue} className="w-full">Continue</Button>
