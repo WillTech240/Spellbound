@@ -13,6 +13,7 @@ import { doc, getDoc, setDoc, increment } from 'firebase/firestore';
 import { AuthButton } from './AuthButton';
 import { toast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
 
 type GameMode = 'spelling' | 'fill-in-the-blanks';
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -29,8 +30,14 @@ export function HomePage() {
   const firestore = useFirestore();
 
   useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [isUserLoading, user, router]);
+
+  useEffect(() => {
     const loadProgress = async () => {
-      if (isUserLoading) return;
+      if (isUserLoading || !user) return;
 
       let progress: CompletedLevels = {};
       if (user && firestore) {
@@ -43,15 +50,6 @@ export function HomePage() {
         } catch (error) {
           console.error("Could not load progress from Firestore", error);
           toast({ variant: 'destructive', title: 'Error', description: 'Failed to load your progress.' });
-        }
-      } else {
-        try {
-          const savedProgress = localStorage.getItem('spellbound-progress-guest');
-          if (savedProgress) {
-            progress = JSON.parse(savedProgress);
-          }
-        } catch (error) {
-          console.error("Could not load guest progress", error);
         }
       }
       setCompletedLevels(progress);
@@ -71,12 +69,6 @@ export function HomePage() {
         } catch (error) {
             console.error("Could not save progress to Firestore", error);
             toast({ variant: 'destructive', title: 'Error', description: 'Failed to save your progress.' });
-        }
-    } else {
-        try {
-            localStorage.setItem('spellbound-progress-guest', JSON.stringify(newCompletedLevels));
-        } catch (error) {
-            console.error("Could not save guest progress", error);
         }
     }
   }
@@ -136,6 +128,15 @@ export function HomePage() {
     setDifficulty(null);
     setLevel(null);
   };
+  
+  if (isUserLoading || !user) {
+    return (
+      <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
+        <Loader2 className="animate-spin" />
+        <p>Loading...</p>
+      </main>
+    );
+  }
 
   if (difficulty && level) {
     const wordsForLevel = wordsByDifficulty[difficulty][level - 1];

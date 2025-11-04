@@ -10,7 +10,6 @@ import {
   getAuth,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  signInAnonymously,
 } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -64,26 +63,6 @@ export function AuthForm({ mode }: AuthFormProps) {
       setIsLoading(false);
     }
   };
-  
-  const handleAnonymousSignIn = async () => {
-    setIsLoading(true);
-    try {
-      await signInAnonymously(auth);
-      router.push('/');
-      toast({
-        title: 'Signed in as Guest',
-        description: 'Your progress will be saved on this device only.',
-      });
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Guest Sign-In Failed',
-        description: error.message || 'An unexpected error occurred.',
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   return (
     <Card className="w-full max-w-md">
@@ -130,18 +109,6 @@ export function AuthForm({ mode }: AuthFormProps) {
             </Button>
           </form>
         </Form>
-        <div className="relative my-4">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-          </div>
-        </div>
-        <Button variant="secondary" className="w-full" onClick={handleAnonymousSignIn} disabled={isLoading}>
-          {isLoading ? <Loader2 className="mr-2 animate-spin" /> : null}
-          Sign In as Guest
-        </Button>
       </CardContent>
       <CardFooter className="flex justify-center text-sm">
         {mode === 'login' ? (
