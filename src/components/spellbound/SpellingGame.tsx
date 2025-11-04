@@ -1,7 +1,8 @@
+
 "use client";
 
 import { useState, useEffect, useMemo } from 'react';
-import { ArrowLeft, ArrowRight, Volume2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Volume2, Lightbulb, Loader2 } from 'lucide-react';
 import { useSpeechSynthesis } from '@/hooks/use-speech-synthesis';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +10,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Progress } from '@/components/ui/progress';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import { generateFillInBlanksClue } from '@/ai/flows/fill-in-blanks-clue';
 import { cn } from '@/lib/utils';
 
 type SpellingGameProps = {
@@ -27,6 +29,8 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
   const [userInput, setUserInput] = useState('');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isCorrect, setIsCorrect] = useState(false);
+  const [clue, setClue] = useState<string | null>(null);
+  const [isClueLoading, setIsClueLoading] = useState(false);
 
   const currentWord = shuffledWords[currentIndex];
 
@@ -41,6 +45,11 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
   }, [isSupported, toast]);
 
   useEffect(() => {
+    setUserInput('');
+    setIsSubmitted(false);
+    setIsCorrect(false);
+    setClue(null);
+    setIsClueLoading(false);
     if (currentWord) {
       // A small delay to allow the UI to update before speaking
       setTimeout(() => speak({ text: currentWord }), 200);
@@ -62,9 +71,6 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
   const handleNextWord = () => {
     if (currentIndex < shuffledWords.length - 1) {
       setCurrentIndex(currentIndex + 1);
-      setUserInput('');
-      setIsSubmitted(false);
-      setIsCorrect(false);
     } else {
       toast({
         title: "Congratulations!",
@@ -72,6 +78,23 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
       });
       onComplete();
     }
+  };
+
+  const handleGetClue = async () => {
+    setIsClueLoading(true);
+    setClue(null);
+    try {
+      const result = await generateFillInBlanksClue({ word: currentWord });
+      setClue(result.clue);
+    } catch (error) {
+      console.error('Error generating clue:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not generate a clue. Please try again.',
+      });
+    }
+    setIsClueLoading(false);
   };
 
   return (
@@ -106,15 +129,30 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
           )}
            {!isSubmitted && <Button type="submit" className="w-full">Check Answer</Button>}
         </form>
+        {(isClueLoading || clue) && (
+          <Alert className="text-left">
+            <Lightbulb className="h-4 w-4" />
+            <AlertTitle>Clue</AlertTitle>
+            <AlertDescription>
+              {isClueLoading ? <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin"/> Generating...</span> : clue}
+            </AlertDescription>
+          </Alert>
+        )}
       </CardContent>
       <CardFooter className="flex justify-between">
         <Button variant="outline" onClick={onExit}><ArrowLeft className="mr-2" /> Back</Button>
-        {isSubmitted && (
-          <Button onClick={handleNextWord}>Next Word <ArrowRight className="ml-2" /></Button>
-        )}
+        <div className="flex gap-2">
+          {!isSubmitted && (
+             <Button variant="secondary" onClick={handleGetClue} disabled={isClueLoading}>
+              {isClueLoading ? <Loader2 className="mr-2 animate-spin"/> : <Lightbulb className="mr-2" />}
+              Get a Clue
+            </Button>
+          )}
+          {isSubmitted && (
+            <Button onClick={handleNextWord}>Next Word <ArrowRight className="ml-2" /></Button>
+          )}
+        </div>
       </CardFooter>
     </Card>
   );
 }
-
-    
