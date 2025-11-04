@@ -32,7 +32,7 @@ export const useSpeechSynthesis = () => {
   const speak = useCallback(
     ({ text, lang = 'en-US', pitch = 1, rate = 1, volume = 1 }: SpeechOptions) => {
       if (!isSupported) {
-        console.error('Speech synthesis not supported by this browser.');
+        console.log('Speech synthesis not supported by this browser.');
         return;
       }
       
