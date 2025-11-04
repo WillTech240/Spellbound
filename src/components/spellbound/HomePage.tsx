@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SpellingGame } from './SpellingGame';
@@ -16,7 +16,36 @@ export function HomePage() {
   const [mode, setMode] = useState<GameMode>('spelling');
   const [difficulty, setDifficulty] = useState<Difficulty | null>(null);
   const [level, setLevel] = useState<number | null>(null);
+  const [completedLevels, setCompletedLevels] = useState<{ [key in Difficulty]?: number }>({});
 
+  useEffect(() => {
+    try {
+      const savedProgress = localStorage.getItem('spellbound-progress');
+      if (savedProgress) {
+        setCompletedLevels(JSON.parse(savedProgress));
+      }
+    } catch (error) {
+      console.error("Could not load progress", error);
+    }
+  }, []);
+
+  const handleLevelComplete = () => {
+    if (difficulty && level) {
+      const newCompletedLevels = { ...completedLevels };
+      const currentHighest = newCompletedLevels[difficulty] || 0;
+      if (level > currentHighest) {
+        newCompletedLevels[difficulty] = level;
+        setCompletedLevels(newCompletedLevels);
+        try {
+          localStorage.setItem('spellbound-progress', JSON.stringify(newCompletedLevels));
+        } catch (error) {
+          console.error("Could not save progress", error);
+        }
+      }
+    }
+    setLevel(null); // Go back to level selection
+  };
+  
   const handleDifficultySelect = (selectedDifficulty: Difficulty) => {
     setDifficulty(selectedDifficulty);
   };
@@ -39,19 +68,25 @@ export function HomePage() {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
         {mode === 'spelling' ? (
-          <SpellingGame words={wordsForLevel} level={level} onExit={handleExitGame} />
+          <SpellingGame words={wordsForLevel} level={level} onExit={handleExitGame} onComplete={handleLevelComplete} />
         ) : (
-          <FillInTheBlanksGame words={wordsForLevel} level={level} difficulty={difficulty} onExit={handleExitGame} />
+          <FillInTheBlanksGame words={wordsForLevel} level={level} difficulty={difficulty} onExit={handleExitGame} onComplete={handleLevelComplete} />
         )}
       </main>
     );
   }
 
   if (difficulty) {
+    const highestCompleted = completedLevels[difficulty] || 0;
     return (
       <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
         <Header />
-        <LevelGrid onSelect={handleLevelSelect} onBack={handleBackToDifficulty} difficulty={difficulty} />
+        <LevelGrid 
+          onSelect={handleLevelSelect} 
+          onBack={handleBackToDifficulty} 
+          difficulty={difficulty}
+          highestCompletedLevel={highestCompleted}
+        />
       </main>
     )
   }

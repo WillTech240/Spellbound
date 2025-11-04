@@ -15,9 +15,10 @@ type SpellingGameProps = {
   words: string[];
   level: number;
   onExit: () => void;
+  onComplete: () => void;
 };
 
-export function SpellingGame({ words, level, onExit }: SpellingGameProps) {
+export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameProps) {
   const { speak, isSupported } = useSpeechSynthesis();
   const { toast } = useToast();
   const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
@@ -69,7 +70,7 @@ export function SpellingGame({ words, level, onExit }: SpellingGameProps) {
         title: "Congratulations!",
         description: `You've completed level ${level}.`,
       });
-      onExit();
+      onComplete();
     }
   };
 

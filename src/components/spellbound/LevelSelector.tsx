@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { Baby, Brain, GraduationCap } from 'lucide-react';
+import { Baby, Brain, GraduationCap, Lock } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -41,9 +42,10 @@ type LevelGridProps = {
   onSelect: (level: number) => void;
   onBack: () => void;
   difficulty: Difficulty;
+  highestCompletedLevel: number;
 };
 
-export function LevelGrid({ onSelect, onBack, difficulty }: LevelGridProps) {
+export function LevelGrid({ onSelect, onBack, difficulty, highestCompletedLevel }: LevelGridProps) {
   return (
     <Card className="w-full max-w-2xl">
       <CardHeader>
@@ -51,18 +53,39 @@ export function LevelGrid({ onSelect, onBack, difficulty }: LevelGridProps) {
         <CardDescription className="text-center capitalize">{difficulty} Difficulty</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
-          {Array.from({ length: 15 }, (_, i) => i + 1).map((level) => (
-            <Button
-              key={level}
-              variant="outline"
-              className="h-16 text-xl"
-              onClick={() => onSelect(level)}
-            >
-              {level}
-            </Button>
-          ))}
-        </div>
+        <TooltipProvider>
+          <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
+            {Array.from({ length: 15 }, (_, i) => i + 1).map((level) => {
+              const isUnlocked = level <= highestCompletedLevel + 1;
+              const button = (
+                <Button
+                  key={level}
+                  variant="outline"
+                  className="h-16 text-xl relative"
+                  onClick={() => isUnlocked && onSelect(level)}
+                  disabled={!isUnlocked}
+                  aria-disabled={!isUnlocked}
+                >
+                  {!isUnlocked && <Lock className="w-6 h-6 absolute" />}
+                  <span className={!isUnlocked ? 'opacity-0' : ''}>{level}</span>
+                </Button>
+              );
+
+              if (isUnlocked) {
+                return button;
+              }
+
+              return (
+                <Tooltip key={level}>
+                  <TooltipTrigger asChild>{button}</TooltipTrigger>
+                  <TooltipContent>
+                    <p>Complete level {level - 1} to unlock</p>
+                  </TooltipContent>
+                </Tooltip>
+              );
+            })}
+          </div>
+        </TooltipProvider>
         <Button variant="link" onClick={onBack} className="mt-4">
           Back to difficulty selection
         </Button>

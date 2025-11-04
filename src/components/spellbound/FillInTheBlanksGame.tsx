@@ -18,9 +18,10 @@ type FillInTheBlanksGameProps = {
   level: number;
   difficulty: Difficulty;
   onExit: () => void;
+  onComplete: () => void;
 };
 
-export function FillInTheBlanksGame({ words, level, difficulty, onExit }: FillInTheBlanksGameProps) {
+export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComplete }: FillInTheBlanksGameProps) {
   const { toast } = useToast();
   const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
   
@@ -85,7 +86,7 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit }: FillIn
         title: "Congratulations!",
         description: `You've completed level ${level}.`,
       });
-      onExit();
+      onComplete();
     }
   };
 
