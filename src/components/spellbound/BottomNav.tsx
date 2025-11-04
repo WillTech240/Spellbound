@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, History, User } from 'lucide-react';
+import { Home, History, User, BookMarked } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/firebase';
 
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
+  { href: '/dictionary', label: 'Dictionary', icon: BookMarked },
   { href: '/history', label: 'History', icon: History },
   { href: '/account', label: 'Account', icon: User },
 ];
