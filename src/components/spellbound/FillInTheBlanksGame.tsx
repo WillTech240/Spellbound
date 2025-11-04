@@ -1,0 +1,177 @@
+"use client";
+
+import { useState, useEffect, useRef, useMemo } from 'react';
+import { ArrowLeft, ArrowRight, Lightbulb, Loader2 } from 'lucide-react';
+import { wordsByDifficulty, createBlanks } from '@/lib/words';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
+import { generateFillInBlanksClue } from '@/ai/flows/fill-in-blanks-clue';
+import { cn } from '@/lib/utils';
+
+type Difficulty = 'easy' | 'medium' | 'hard';
+
+type FillInTheBlanksGameProps = {
+  difficulty: Difficulty;
+  onExit: () => void;
+};
+
+export function FillInTheBlanksGame({ difficulty, onExit }: FillInTheBlanksGameProps) {
+  const { toast } = useToast();
+  const words = useMemo(() => [...wordsByDifficulty[difficulty]].sort(() => 0.5 - Math.random()), [difficulty]);
+  
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [wordWithBlanks, setWordWithBlanks] = useState<(string | null)[]>([]);
+  const [userInputs, setUserInputs] = useState<string[]>([]);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isCorrect, setIsCorrect] = useState(false);
+  const [clue, setClue] = useState<string | null>(null);
+  const [isClueLoading, setIsClueLoading] = useState(false);
+
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
+
+  const currentWord = words[currentIndex];
+  const blankIndices = useMemo(() => wordWithBlanks.flatMap((char, index) => (char === null ? [index] : [])), [wordWithBlanks]);
+
+  useEffect(() => {
+    const newWordWithBlanks = createBlanks(currentWord, difficulty);
+    setWordWithBlanks(newWordWithBlanks);
+    setUserInputs(new Array(newWordWithBlanks.length).fill(''));
+    setIsSubmitted(false);
+    setIsCorrect(false);
+    setClue(null);
+    inputRefs.current = [];
+    setTimeout(() => inputRefs.current.find(ref => ref)?.focus(), 100);
+  }, [currentIndex, currentWord, difficulty]);
+
+  const handleInputChange = (index: number, value: string) => {
+    const newInputs = [...userInputs];
+    newInputs[index] = value.slice(-1).toLowerCase();
+    setUserInputs(newInputs);
+
+    if (value) {
+      const nextBlankIndex = blankIndices.find(i => i > index);
+      if (nextBlankIndex !== undefined) {
+        inputRefs.current[nextBlankIndex]?.focus();
+      }
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>, index: number) => {
+    if (e.key === 'Backspace' && !userInputs[index]) {
+      const prevBlankIndex = [...blankIndices].reverse().find(i => i < index);
+      if (prevBlankIndex !== undefined) {
+        inputRefs.current[prevBlankIndex]?.focus();
+      }
+    }
+  };
+  
+  const handleSubmit = () => {
+    const filledWord = wordWithBlanks.map((char, index) => char ?? userInputs[index]).join('');
+    const correct = filledWord === currentWord;
+    setIsCorrect(correct);
+    setIsSubmitted(true);
+  };
+
+  const handleNextWord = () => {
+    if (currentIndex < words.length - 1) {
+      setCurrentIndex(currentIndex + 1);
+    } else {
+      toast({
+        title: "Congratulations!",
+        description: "You've completed all the words for this level.",
+      });
+      onExit();
+    }
+  };
+
+  const handleGetClue = async () => {
+    setIsClueLoading(true);
+    setClue(null);
+    try {
+      const result = await generateFillInBlanksClue({ word: currentWord });
+      setClue(result.clue);
+    } catch (error) {
+      console.error('Error generating clue:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not generate a clue. Please try again.',
+      });
+    }
+    setIsClueLoading(false);
+  };
+
+  return (
+    <Card className="w-full max-w-2xl text-center">
+      <CardHeader>
+        <CardTitle className="font-headline text-3xl">Fill in the Blanks</CardTitle>
+        <CardDescription>Complete the word by typing the missing letters.</CardDescription>
+        <Progress value={((currentIndex + 1) / words.length) * 100} className="mt-2" />
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="flex justify-center items-center gap-2" aria-label={`Word to spell: ${currentWord.replace(/[a-z]/g, '_')}`}>
+          {wordWithBlanks.map((char, index) => {
+            if (char === null) {
+              return (
+                <input
+                  key={index}
+                  ref={el => (inputRefs.current[index] = el)}
+                  type="text"
+                  maxLength={1}
+                  value={userInputs[index] || ''}
+                  onChange={e => handleInputChange(index, e.target.value)}
+                  onKeyDown={e => handleKeyDown(e, index)}
+                  disabled={isSubmitted}
+                  className={cn(
+                    "w-12 h-14 text-center text-3xl font-bold rounded-md border-2 bg-background transition-colors focus:outline-none focus:ring-2 focus:ring-ring",
+                    isSubmitted && (wordWithBlanks.map((c, i) => c ?? userInputs[i]).join('')[index] === currentWord[index] ? 'border-green-500 text-green-600' : 'border-red-500 text-red-600')
+                  )}
+                  aria-label={`Letter ${blankIndices.indexOf(index) + 1} of ${blankIndices.length}`}
+                />
+              );
+            }
+            return (
+              <span key={index} className="w-12 h-14 flex items-center justify-center text-3xl font-bold text-foreground">
+                {char}
+              </span>
+            );
+          })}
+        </div>
+        {isSubmitted && (
+          <Alert variant={isCorrect ? 'default' : 'destructive'} className={cn(isCorrect ? "bg-green-100/80 dark:bg-green-900/30 border-green-500/50" : "")}>
+            <AlertTitle className="font-bold">{isCorrect ? 'Correct!' : 'Not quite...'}</AlertTitle>
+            {!isCorrect && <AlertDescription>The correct word was: <strong className="font-bold">{currentWord}</strong></AlertDescription>}
+          </Alert>
+        )}
+        {(isClueLoading || clue) && (
+          <Alert className="text-left">
+            <Lightbulb className="h-4 w-4" />
+            <AlertTitle>Clue</AlertTitle>
+            <AlertDescription>
+              {isClueLoading ? <span className="flex items-center gap-2"><Loader2 className="h-4 w-4 animate-spin"/> Generating...</span> : clue}
+            </AlertDescription>
+          </Alert>
+        )}
+      </CardContent>
+      <CardFooter className="flex justify-between">
+        <Button variant="outline" onClick={onExit}><ArrowLeft className="mr-2" /> Back</Button>
+        <div className="flex gap-2">
+          {!isSubmitted && (
+             <Button variant="secondary" onClick={handleGetClue} disabled={isClueLoading}>
+              {isClueLoading ? <Loader2 className="mr-2 animate-spin"/> : <Lightbulb className="mr-2" />}
+              Get a Clue
+            </Button>
+          )}
+          {isSubmitted ? (
+            <Button onClick={handleNextWord}>Next Word <ArrowRight className="ml-2" /></Button>
+          ) : (
+            <Button onClick={handleSubmit}>Check Answer</Button>
+          )}
+        </div>
+      </CardFooter>
+    </Card>
+  );
+}
