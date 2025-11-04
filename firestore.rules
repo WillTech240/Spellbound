@@ -1,0 +1,100 @@
+/**
+ * @fileoverview Firestore Security Rules for Spellbound application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a user-ownership model for user-generated content (spelling and fill-in-the-blank attempts)
+ * and allows public read access to the word list. Writes to the word list are restricted.
+ *
+ * Data Structure:
+ * - /words: Publicly readable collection of words.
+ * - /users/{userId}: User profile documents, owned by the respective user.
+ * - /users/{userId}/spellingAttempts/{spellingAttemptId}: Spelling attempts made by a specific user.
+ * - /users/{userId}/fillInBlankAttempts/{fillInBlankAttemptId}: Fill-in-the-blank attempts made by a specific user.
+ *
+ * Key Security Decisions:
+ * - Users can only read and write their own spelling and fill-in-the-blank attempts.
+ * - The word list is publicly readable.
+ * - Listing of all users is disallowed.
+ *
+ * Denormalization for Authorization:
+ * - SpellingAttempt and FillInBlankAttempt documents contain the userId, allowing rules to verify ownership without extra reads.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Grants public read access to the words collection and restricts write access.
+     * @path /words
+     * @allow (get, list) Anyone can read the word list.
+     * @deny (create, update, delete) No one can create, update, or delete words without authorization.
+     * @principle Allows public reads, restricts writes.
+     */
+    match /words/{wordId} {
+      allow get, list: if true;
+      allow create, update, delete: if false;
+    }
+
+    /**
+     * @description Grants a user access to their own user document.
+     * @path /users/{userId}
+     * @allow (get) A user can read their own user document.
+     * @allow (create) A user can create their own user document.
+     * @allow (update) A user can update their own user document.
+     * @allow (delete) A user can delete their own user document.
+     * @deny (get, update, delete) A user cannot access another user's document.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && resource.data.id == request.resource.data.id;
+      allow delete: if isExistingOwner(userId);
+      allow list: if false;
+    }
+
+    /**
+     * @description Grants a user access to their own spelling attempts.
+     * @path /users/{userId}/spellingAttempts/{spellingAttemptId}
+     * @allow (create) A user can create a spelling attempt under their user document if the userId matches.
+     * @allow (get, update, delete) A user can access, modify, or delete their own spelling attempts.
+     * @deny (get, update, delete) A user cannot access, modify, or delete another user's spelling attempts.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/spellingAttempts/{spellingAttemptId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isOwner(userId) && resource.data.userId == request.resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Grants a user access to their own fill-in-the-blank attempts.
+     * @path /users/{userId}/fillInBlankAttempts/{fillInBlankAttemptId}
+     * @allow (create) A user can create a fill-in-the-blank attempt under their user document if the userId matches.
+     * @allow (get, update, delete) A user can access, modify, or delete their own fill-in-the-blank attempts.
+     * @deny (get, update, delete) A user cannot access, modify, or delete another user's fill-in-the-blank attempts.
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/fillInBlankAttempts/{fillInBlankAttemptId} {
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isOwner(userId) && resource.data.userId == request.resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+    }
+  }
+}

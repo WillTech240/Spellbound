@@ -1,0 +1,220 @@
+{
+  "entities": {
+    "Word": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Word",
+      "type": "object",
+      "description": "Represents a word used in the spelling exercises.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Word entity."
+        },
+        "text": {
+          "type": "string",
+          "description": "The actual word text."
+        },
+        "difficulty": {
+          "type": "string",
+          "description": "Difficulty level of the word (Easy, Medium, Hard).",
+          "format": "string"
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "difficulty"
+      ]
+    },
+    "SpellingAttempt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SpellingAttempt",
+      "type": "object",
+      "description": "Represents a user's attempt to spell a word.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SpellingAttempt entity."
+        },
+        "wordId": {
+          "type": "string",
+          "description": "Reference to the Word being spelled. (Relationship: Word 1:N SpellingAttempt)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User making the attempt."
+        },
+        "attemptedSpelling": {
+          "type": "string",
+          "description": "The user's spelling of the word."
+        },
+        "isCorrect": {
+          "type": "boolean",
+          "description": "Indicates whether the spelling attempt was correct."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the attempt was made.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "wordId",
+        "userId",
+        "attemptedSpelling",
+        "isCorrect",
+        "timestamp"
+      ]
+    },
+    "FillInBlankAttempt": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FillInBlankAttempt",
+      "type": "object",
+      "description": "Represents a user's attempt to complete a fill-in-the-blank exercise.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the FillInBlankAttempt entity."
+        },
+        "wordId": {
+          "type": "string",
+          "description": "Reference to the Word used in the fill-in-the-blank exercise. (Relationship: Word 1:N FillInBlankAttempt)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to the User making the attempt."
+        },
+        "attemptedAnswer": {
+          "type": "string",
+          "description": "The user's answer to fill in the blank."
+        },
+        "isCorrect": {
+          "type": "boolean",
+          "description": "Indicates whether the user's answer was correct."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp of when the attempt was made.",
+          "format": "date-time"
+        },
+        "clueUsed": {
+          "type": "boolean",
+          "description": "Indicates whether the user requested and used a clue."
+        }
+      },
+      "required": [
+        "id",
+        "wordId",
+        "userId",
+        "attemptedAnswer",
+        "isCorrect",
+        "timestamp",
+        "clueUsed"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity."
+        },
+        "username": {
+          "type": "string",
+          "description": "The user's username."
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address.",
+          "format": "email"
+        }
+      },
+      "required": [
+        "id",
+        "username",
+        "email"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/words",
+        "definition": {
+          "entityName": "Word",
+          "schema": {
+            "$ref": "#/backend/entities/Word"
+          },
+          "description": "Stores words for spelling exercises. This collection is designed to be globally readable."
+        }
+      },
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  The 'userId' parameter identifies the user document.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/spellingAttempts/{spellingAttemptId}",
+        "definition": {
+          "entityName": "SpellingAttempt",
+          "schema": {
+            "$ref": "#/backend/entities/SpellingAttempt"
+          },
+          "description": "Stores spelling attempts made by users. Each document is owned by the user. The 'userId' parameter identifies the user and 'spellingAttemptId' uniquely identifies the spelling attempt.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "spellingAttemptId",
+              "description": "The unique identifier of the spelling attempt."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/fillInBlankAttempts/{fillInBlankAttemptId}",
+        "definition": {
+          "entityName": "FillInBlankAttempt",
+          "schema": {
+            "$ref": "#/backend/entities/FillInBlankAttempt"
+          },
+          "description": "Stores fill-in-the-blank attempts made by users. Each document is owned by the user. The 'userId' parameter identifies the user, and 'fillInBlankAttemptId' uniquely identifies the fill-in-the-blank attempt.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "fillInBlankAttemptId",
+              "description": "The unique identifier of the fill-in-the-blank attempt."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to support the Spellbound application, focusing on secure and scalable data management for words and spelling attempts. The structure adheres to the principle of Authorization Independence by avoiding hierarchical authorization dependencies. It also facilitates secure `list` operations via structural segregation. Here's a breakdown:\n\n*   **/words (Collection):** Stores the words used in the spelling exercises. This collection is publicly accessible (QAP) since the word list is available to all users. Security rules should prevent unauthorized modification. Words are segregated by difficulty into different subcollections or by using a difficulty field to avoid mixing data with different access needs.\n\n*   **/users/{userId}/spellingAttempts (Collection Group):** Stores spelling attempts made by users. Each user has their own collection of spelling attempts under their user document. This ensures path-based ownership (private data) and simplifies security rules. List operations are secure because each user can only access their own attempts.\n\n*   **/users/{userId}/fillInBlankAttempts (Collection Group):** Stores fill-in-the-blank attempts made by users, nested under their respective user documents. This mirrors the structure of spellingAttempts, ensuring consistent security and access patterns.\n\nThis design prioritizes Authorization Independence by avoiding `get()` calls in security rules. Each document contains all the information needed to determine access control. Structural Segregation is used to enforce homogeneous security postures within collections. Access Modeling leverages path-based ownership for private data (user attempts)."
+  }
+}
