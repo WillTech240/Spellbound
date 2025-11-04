@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { useUser } from '@/firebase';
 import { getAuth, signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
@@ -12,12 +13,21 @@ export default function AccountPage() {
   const router = useRouter();
   const auth = getAuth();
 
+  useEffect(() => {
+    // If loading is finished and there's no user, redirect to login.
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [isUserLoading, user, router]);
+
   const handleSignOut = async () => {
     await signOut(auth);
     router.push('/');
   };
 
-  if (isUserLoading) {
+  // While loading or before the redirect effect runs, show a loading message
+  // or a blank screen to prevent rendering content for a logged-out user.
+  if (isUserLoading || !user) {
     return (
       <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
         <p>Loading...</p>
@@ -25,15 +35,7 @@ export default function AccountPage() {
     );
   }
 
-  if (!user) {
-    // This should ideally be handled by a route guard in middleware
-    // For now, redirecting on the client
-    if (typeof window !== 'undefined') {
-      router.push('/login');
-    }
-    return null;
-  }
-
+  // If the user is loaded and exists, show the account page.
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
       <Header />
