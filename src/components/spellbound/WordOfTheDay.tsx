@@ -1,9 +1,10 @@
+
 'use client';
 
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Loader2, Volume2, Lightbulb, BookUser, MessageSquareQuote, History, Gift } from 'lucide-react';
+import { Loader2, Volume2, BookUser, MessageSquareQuote, History, Gift } from 'lucide-react';
 import { generateWordOfTheDay, type WordOfTheDayOutput } from '@/ai/flows/get-word-of-the-day';
 import { useSpeechSynthesis } from '@/hooks/use-speech-synthesis';
 import { useToast } from '@/hooks/use-toast';
@@ -11,16 +12,20 @@ import { useToast } from '@/hooks/use-toast';
 export function WordOfTheDay() {
   const [wordData, setWordData] = useState<WordOfTheDayOutput | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const { speak } = useSpeechSynthesis();
   const { toast } = useToast();
 
   useEffect(() => {
     const fetchWordOfTheDay = async () => {
+      setIsLoading(true);
+      setError(null);
       try {
         const result = await generateWordOfTheDay();
         setWordData(result);
       } catch (error) {
         console.error('Error fetching Word of the Day:', error);
+        setError('Could not fetch the Word of the Day. Please try again later.');
         toast({
           variant: 'destructive',
           title: 'Error',
@@ -47,6 +52,19 @@ export function WordOfTheDay() {
         </CardContent>
       </Card>
     );
+  }
+
+  if (error) {
+    return (
+       <Card className="w-full max-w-md shadow-lg bg-destructive/10 border-destructive/20">
+         <CardHeader>
+           <CardTitle className="flex items-center gap-2 text-destructive"><Gift /> Word of the Day</CardTitle>
+         </CardHeader>
+         <CardContent>
+            <p className="text-center text-destructive/80">{error}</p>
+         </CardContent>
+       </Card>
+    )
   }
 
   if (!wordData) {
