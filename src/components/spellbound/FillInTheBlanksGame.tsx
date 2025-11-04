@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { ArrowLeft, ArrowRight, Lightbulb, Loader2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Lightbulb, Loader2, Volume2 } from 'lucide-react';
 import { createBlanks } from '@/lib/words';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,6 +10,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { generateFillInBlanksClue } from '@/ai/flows/fill-in-blanks-clue';
 import { cn } from '@/lib/utils';
+import { useSpeechSynthesis } from '@/hooks/use-speech-synthesis';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -23,6 +24,7 @@ type FillInTheBlanksGameProps = {
 
 export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComplete }: FillInTheBlanksGameProps) {
   const { toast } = useToast();
+  const { speak, isSupported } = useSpeechSynthesis();
   const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
   
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -39,6 +41,16 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
   const blankIndices = useMemo(() => wordWithBlanks.flatMap((char, index) => (char === null ? [index] : [])), [wordWithBlanks]);
 
   useEffect(() => {
+    if (!isSupported) {
+      toast({
+        variant: 'destructive',
+        title: 'Browser Not Supported',
+        description: 'Your browser does not support speech synthesis.',
+      });
+    }
+  }, [isSupported, toast]);
+
+  useEffect(() => {
     const newWordWithBlanks = createBlanks(currentWord, difficulty);
     setWordWithBlanks(newWordWithBlanks);
     setUserInputs(new Array(newWordWithBlanks.length).fill(''));
@@ -46,8 +58,17 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     setIsCorrect(false);
     setClue(null);
     inputRefs.current = [];
-    setTimeout(() => inputRefs.current.find(ref => ref)?.focus(), 100);
-  }, [currentIndex, currentWord, difficulty]);
+    if (currentWord) {
+      setTimeout(() => {
+        speak({ text: currentWord });
+        inputRefs.current.find(ref => ref)?.focus();
+      }, 200);
+    }
+  }, [currentIndex, currentWord, difficulty, speak]);
+
+  const handlePronounce = () => {
+    speak({ text: currentWord });
+  };
 
   const handleInputChange = (index: number, value: string) => {
     const newInputs = [...userInputs];
@@ -142,6 +163,10 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
               </span>
             );
           })}
+           <Button onClick={handlePronounce} variant="outline" size="icon" className="ml-4">
+              <Volume2 />
+              <span className="sr-only">Pronounce the word</span>
+            </Button>
         </div>
         {isSubmitted && (
           <Alert variant={isCorrect ? 'default' : 'destructive'} className={cn(isCorrect ? "bg-green-100/80 dark:bg-green-900/30 border-green-500/50" : "")}>
@@ -178,5 +203,3 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     </Card>
   );
 }
-
-    
