@@ -84,8 +84,8 @@ export default function DictionaryPage() {
     const difficulties = Object.keys(wordsByDifficulty) as Difficulty[];
     const words: { [key in Difficulty]: string[] } = { easy: [], medium: [], hard: [] };
     difficulties.forEach(diff => {
-      // Flatten the array of arrays and sort alphabetically
-      words[diff] = wordsByDifficulty[diff].flat().sort();
+      // Flatten the array of arrays, create a Set to get unique words, convert back to array, and sort alphabetically
+      words[diff] = Array.from(new Set(wordsByDifficulty[diff].flat())).sort();
     });
     return words;
   }, []);

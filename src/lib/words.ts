@@ -15,7 +15,7 @@ export const wordsByDifficulty = {
     ['wall', 'wind', 'snow', 'fire', 'wood', 'leaf', 'seed', 'root', 'sand', 'rock'],
     ['hill', 'lake', 'pond', 'park', 'shop', 'farm', 'home', 'room', 'song', 'note'],
     ['time', 'year', 'day', 'week', 'hour', 'date', 'name', 'word', 'line', 'page'],
-    ['part', 'list', 'idea', 'fact', 'data', 'love', 'hope', 'fear', 'calm', 'rage'],
+    ['part', 'list', 'idea', 'fact', 'data', 'love', 'hope', 'fear', 'rage'],
     ['pain', 'luck', 'rich', 'poor', 'true', 'wise', 'free', 'safe', 'bold', 'meek']
   ],
   medium: [
