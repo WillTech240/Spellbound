@@ -2,7 +2,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Loader2, Volume2, BookUser, MessageSquareQuote, History, Gift } from 'lucide-react';
 import { generateWordOfTheDay, type WordOfTheDayOutput } from '@/ai/flows/get-word-of-the-day';
@@ -43,20 +43,16 @@ export function WordOfTheDay() {
 
   if (isLoading) {
     return (
-      <Card className="w-full max-w-md shadow-lg animate-pulse">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Gift /> Word of the Day</CardTitle>
-        </CardHeader>
-        <CardContent className="flex items-center justify-center h-24">
-          <Loader2 className="animate-spin" />
-        </CardContent>
-      </Card>
+      <div className="flex flex-col items-center justify-center h-48">
+        <Loader2 className="animate-spin" />
+        <p className="text-muted-foreground mt-2">Fetching Word of the Day...</p>
+      </div>
     );
   }
 
   if (error) {
     return (
-       <Card className="w-full max-w-md shadow-lg bg-destructive/10 border-destructive/20">
+       <Card className="w-full shadow-none bg-destructive/10 border-destructive/20">
          <CardHeader>
            <CardTitle className="flex items-center gap-2 text-destructive"><Gift /> Word of the Day</CardTitle>
          </CardHeader>
@@ -72,7 +68,7 @@ export function WordOfTheDay() {
   }
 
   return (
-    <Card className="w-full max-w-md shadow-lg bg-primary/10 border-primary/20">
+    <Card className="w-full shadow-none border-none">
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><Gift /> Word of the Day</CardTitle>
       </CardHeader>

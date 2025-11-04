@@ -13,8 +13,14 @@ import { doc, getDoc, setDoc, increment } from 'firebase/firestore';
 import { AuthButton } from './AuthButton';
 import { toast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Bell } from 'lucide-react';
 import { WordOfTheDay } from './WordOfTheDay';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Button } from '@/components/ui/button';
 
 type GameMode = 'spelling' | 'fill-in-the-blanks';
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -171,11 +177,21 @@ export function HomePage() {
 
   return (
     <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background space-y-8">
-       <div className="absolute top-4 right-4 z-10">
+       <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+        <Popover>
+            <PopoverTrigger asChild>
+                <Button variant="outline" size="icon">
+                    <Bell />
+                    <span className="sr-only">Show Word of the Day</span>
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-80 md:w-96" align="end">
+                <WordOfTheDay />
+            </PopoverContent>
+        </Popover>
         <AuthButton />
       </div>
       <Header />
-      <WordOfTheDay />
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
           <CardTitle className="font-headline text-2xl">Choose Your Challenge</CardTitle>
