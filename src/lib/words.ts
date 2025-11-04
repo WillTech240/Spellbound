@@ -1,6 +1,6 @@
 export const wordsByDifficulty = {
-  easy: ['cat', 'dog', 'sun', 'run', 'egg', 'big', 'red', 'cup', 'hat', 'pen', 'joy', 'sky', 'fly', 'ice', 'key'],
-  medium: ['apple', 'happy', 'water', 'table', 'music', 'smile', 'earth', 'light', 'dream', 'quiet', 'ocean', 'friend', 'school', 'purple', 'window'],
+  easy: ['cat', 'dog', 'sun', 'run', 'egg', 'big', 'red', 'cup', 'hat', 'pen', 'joy', 'sky', 'fly', 'ice', 'key', 'toy', 'bed', 'sit', 'car', 'bus', 'map', 'ant', 'leg', 'arm', 'lip'],
+  medium: ['apple', 'happy', 'water', 'table', 'music', 'smile', 'earth', 'light', 'dream', 'quiet', 'ocean', 'friend', 'school', 'purple', 'window', 'orange', 'yellow', 'summer', 'winter', 'spring', 'family', 'person', 'animal', 'planet', 'country'],
   hard: [
     'beautiful',
     'knowledge',
@@ -16,7 +16,17 @@ export const wordsByDifficulty = {
     'entrepreneur',
     'onomatopoeia',
     'photosynthesis',
-    'psychology'
+    'psychology',
+    'architecture',
+    'metamorphosis',
+    'juxtaposition',
+    'ubiquitous',
+    'serendipity',
+    'ephemeral',
+    'quintessential',
+    'garrulous',
+    'idiosyncrasy',
+    'magnanimous'
   ],
 };
 
