@@ -46,7 +46,7 @@ function WordDefinition({ word }: { word: string }) {
   return (
     <AccordionItem value={word}>
       <AccordionTrigger onClick={handleFetchDefinition}>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-4 w-full">
           <Button
             variant="ghost"
             size="icon"
@@ -54,8 +54,9 @@ function WordDefinition({ word }: { word: string }) {
               e.stopPropagation();
               speak({ text: word });
             }}
+            asChild
           >
-            <Volume2 />
+            <div><Volume2 /></div>
           </Button>
           <span className="text-lg">{word}</span>
         </div>
