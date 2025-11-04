@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef, useMemo } from 'react';
@@ -13,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { useSpeechSynthesis } from '@/hooks/use-speech-synthesis';
 import { useFirestore, useUser } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { LevelCompleteCard } from './LevelCompleteCard';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
 
@@ -40,6 +42,9 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
   const [clue, setClue] = useState<string | null>(null);
   const [isClueLoading, setIsClueLoading] = useState(false);
   const [clueUsed, setClueUsed] = useState(false);
+  const [score, setScore] = useState(0);
+  const [isLevelComplete, setIsLevelComplete] = useState(false);
+
 
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
@@ -104,6 +109,9 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     const correct = filledWord === currentWord;
     setIsCorrect(correct);
     setIsSubmitted(true);
+    if(correct) {
+      setScore(s => s + 1);
+    }
 
     if (user && firestore) {
       try {
@@ -132,11 +140,7 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     if (currentIndex < shuffledWords.length - 1) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      toast({
-        title: "Congratulations!",
-        description: `You've completed level ${level}.`,
-      });
-      onComplete();
+      setIsLevelComplete(true);
     }
   };
 
@@ -157,6 +161,17 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
     }
     setIsClueLoading(false);
   };
+
+  if (isLevelComplete) {
+    return (
+      <LevelCompleteCard
+        level={level}
+        score={score}
+        totalWords={shuffledWords.length}
+        onContinue={onComplete}
+      />
+    );
+  }
 
   return (
     <Card className="w-full max-w-2xl text-center">
