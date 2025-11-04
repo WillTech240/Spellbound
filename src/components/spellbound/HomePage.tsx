@@ -14,6 +14,7 @@ import { AuthButton } from './AuthButton';
 import { toast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import { WordOfTheDay } from './WordOfTheDay';
 
 type GameMode = 'spelling' | 'fill-in-the-blanks';
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -169,11 +170,12 @@ export function HomePage() {
   }
 
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background">
+    <main className="min-h-screen flex flex-col items-center justify-center p-4 bg-background space-y-8">
        <div className="absolute top-4 right-4 z-10">
         <AuthButton />
       </div>
       <Header />
+      <WordOfTheDay />
       <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="text-center">
           <CardTitle className="font-headline text-2xl">Choose Your Challenge</CardTitle>
