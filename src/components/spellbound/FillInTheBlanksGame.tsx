@@ -3,7 +3,7 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { ArrowLeft, ArrowRight, Lightbulb, Loader2, Volume2 } from 'lucide-react';
-import { createBlanks } from '@/lib/words';
+import { createBlanks, wordsByDifficulty } from '@/lib/words';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
@@ -24,9 +24,10 @@ type FillInTheBlanksGameProps = {
   difficulty: Difficulty;
   onExit: () => void;
   onComplete: (score: number) => void;
+  onCategoryComplete: (score: number) => void;
 };
 
-export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComplete }: FillInTheBlanksGameProps) {
+export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComplete, onCategoryComplete }: FillInTheBlanksGameProps) {
   const { toast } = useToast();
   const { speak, isSupported } = useSpeechSynthesis();
   const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
@@ -50,6 +51,8 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
 
   const currentWord = shuffledWords[currentIndex];
   const blankIndices = useMemo(() => wordWithBlanks.flatMap((char, index) => (char === null ? [index] : [])), [wordWithBlanks]);
+  const isLastLevelOfCategory = level === wordsByDifficulty[difficulty].length;
+
 
   useEffect(() => {
     if (!isSupported) {
@@ -163,12 +166,21 @@ export function FillInTheBlanksGame({ words, level, difficulty, onExit, onComple
   };
 
   if (isLevelComplete) {
+    const isCategoryComplete = isLastLevelOfCategory;
     return (
       <LevelCompleteCard
         level={level}
         score={score}
         totalWords={shuffledWords.length}
-        onContinue={() => onComplete(score)}
+        onContinue={() => {
+          if (isCategoryComplete) {
+            onCategoryComplete(score);
+          } else {
+            onComplete(score);
+          }
+        }}
+        isCategoryComplete={isCategoryComplete}
+        onViewCertificate={() => onCategoryComplete(score)}
       />
     );
   }

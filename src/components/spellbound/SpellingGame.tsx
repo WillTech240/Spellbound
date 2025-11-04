@@ -15,15 +15,19 @@ import { cn } from '@/lib/utils';
 import { useFirestore, useUser } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { LevelCompleteCard } from './LevelCompleteCard';
+import { wordsByDifficulty, type Difficulty } from '@/lib/words';
+
 
 type SpellingGameProps = {
   words: string[];
   level: number;
+  difficulty: Difficulty;
   onExit: () => void;
   onComplete: (score: number) => void;
+  onCategoryComplete: (score: number) => void;
 };
 
-export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameProps) {
+export function SpellingGame({ words, level, difficulty, onExit, onComplete, onCategoryComplete }: SpellingGameProps) {
   const { speak, isSupported } = useSpeechSynthesis();
   const { toast } = useToast();
   const shuffledWords = useMemo(() => [...words].sort(() => 0.5 - Math.random()), [words]);
@@ -41,6 +45,8 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
   const [isLevelComplete, setIsLevelComplete] = useState(false);
 
   const currentWord = shuffledWords[currentIndex];
+  const isLastLevelOfCategory = level === wordsByDifficulty[difficulty].length;
+
 
   useEffect(() => {
     if (!isSupported) {
@@ -88,7 +94,7 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
           isCorrect: correct,
           timestamp: serverTimestamp(),
           level: level,
-          difficulty: words.includes('beautiful') ? 'hard' : words.includes('apple') ? 'medium' : 'easy'
+          difficulty: difficulty
         });
       } catch (error) {
         console.error("Error saving spelling attempt:", error);
@@ -127,12 +133,21 @@ export function SpellingGame({ words, level, onExit, onComplete }: SpellingGameP
   };
 
   if (isLevelComplete) {
+    const isCategoryComplete = isLastLevelOfCategory;
     return (
       <LevelCompleteCard
         level={level}
         score={score}
         totalWords={shuffledWords.length}
-        onContinue={() => onComplete(score)}
+        onContinue={() => {
+            if (isCategoryComplete) {
+                onCategoryComplete(score);
+            } else {
+                onComplete(score);
+            }
+        }}
+        isCategoryComplete={isCategoryComplete}
+        onViewCertificate={() => onCategoryComplete(score)}
       />
     );
   }

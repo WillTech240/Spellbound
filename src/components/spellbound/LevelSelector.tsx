@@ -1,14 +1,18 @@
 "use client";
 
 import { Button } from '@/components/ui/button';
-import { Baby, Brain, GraduationCap, Lock, ArrowLeft } from 'lucide-react';
+import { Baby, Brain, GraduationCap, Lock, ArrowLeft, CheckCircle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { wordsByDifficulty } from '@/lib/words';
+import { cn } from '@/lib/utils';
 
 type Difficulty = 'easy' | 'medium' | 'hard';
+type CompletedLevels = { [key in Difficulty]?: number };
 
 type LevelSelectorProps = {
   onSelect: (level: Difficulty) => void;
+  completedLevels: CompletedLevels;
 };
 
 const difficulties: { name: Difficulty; icon: React.ElementType; label: string }[] = [
@@ -17,22 +21,26 @@ const difficulties: { name: Difficulty; icon: React.ElementType; label: string }
   { name: 'hard', icon: Brain, label: 'Hard' },
 ];
 
-export function LevelSelector({ onSelect }: LevelSelectorProps) {
+export function LevelSelector({ onSelect, completedLevels }: LevelSelectorProps) {
   return (
     <div className="space-y-4">
       <h3 className="text-center font-semibold text-muted-foreground">Select a Difficulty</h3>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {difficulties.map((level) => (
-          <Button
-            key={level.name}
-            variant="outline"
-            className="h-24 flex flex-col gap-2 text-lg"
-            onClick={() => onSelect(level.name)}
-          >
-            <level.icon className="w-8 h-8" />
-            <span>{level.label}</span>
-          </Button>
-        ))}
+        {difficulties.map((level) => {
+            const isCompleted = (completedLevels[level.name] || 0) >= wordsByDifficulty[level.name].length;
+            return (
+              <Button
+                key={level.name}
+                variant="outline"
+                className="h-24 flex flex-col gap-2 text-lg relative"
+                onClick={() => onSelect(level.name)}
+              >
+                {isCompleted && <CheckCircle className="w-6 h-6 absolute top-2 right-2 text-green-500" />}
+                <level.icon className="w-8 h-8" />
+                <span>{level.label}</span>
+              </Button>
+            )
+        })}
       </div>
     </div>
   );
@@ -46,6 +54,7 @@ type LevelGridProps = {
 };
 
 export function LevelGrid({ onSelect, onBack, difficulty, highestCompletedLevel }: LevelGridProps) {
+  const totalLevels = wordsByDifficulty[difficulty].length;
   return (
     <Card className="w-full max-w-2xl">
       <CardHeader>
@@ -62,19 +71,20 @@ export function LevelGrid({ onSelect, onBack, difficulty, highestCompletedLevel 
       <CardContent>
         <TooltipProvider>
           <div className="grid grid-cols-3 sm:grid-cols-5 gap-4">
-            {Array.from({ length: 15 }, (_, i) => i + 1).map((level) => {
+            {Array.from({ length: totalLevels }, (_, i) => i + 1).map((level) => {
               const isUnlocked = level <= highestCompletedLevel + 1;
+              const isCompleted = level <= highestCompletedLevel;
               const button = (
                 <Button
                   key={level}
-                  variant="outline"
-                  className="h-16 text-xl relative"
+                  variant={isCompleted ? "default" : "outline"}
+                  className={cn("h-16 text-xl relative", isCompleted && "bg-green-600 hover:bg-green-700")}
                   onClick={() => isUnlocked && onSelect(level)}
                   disabled={!isUnlocked}
                   aria-disabled={!isUnlocked}
                 >
                   {!isUnlocked && <Lock className="w-6 h-6 absolute" />}
-                  <span className={!isUnlocked ? 'opacity-0' : ''}>{level}</span>
+                  <span className={cn(!isUnlocked ? 'opacity-0' : '')}>{level}</span>
                 </Button>
               );
 
