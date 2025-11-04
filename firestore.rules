@@ -38,18 +38,15 @@ service cloud.firestore {
     /**
      * @description Grants a user access to their own user document.
      * @path /users/{userId}
-     * @allow (get) A user can read their own user document.
-     * @allow (create) A user can create their own user document.
-     * @allow (update) A user can update their own user document.
-     * @allow (delete) A user can delete their own user document.
-     * @deny (get, update, delete) A user cannot access another user's document.
+     * @allow (get, create, update) A user can read, create, and update their own user document.
+     * @deny (delete) A user cannot delete their user document.
+     * @deny (list) Listing users is not allowed.
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId} {
-      allow get: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isOwner(userId) && resource.data.id == request.resource.data.id;
-      allow delete: if isExistingOwner(userId);
+      allow get, update: if isOwner(userId);
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false;
       allow list: if false;
     }
 
@@ -62,11 +59,7 @@ service cloud.firestore {
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/spellingAttempts/{spellingAttemptId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isOwner(userId) && resource.data.userId == request.resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+      allow get, list, create, update, delete: if isOwner(userId);
     }
 
     /**
@@ -78,11 +71,7 @@ service cloud.firestore {
      * @principle Enforces document ownership for all operations.
      */
     match /users/{userId}/fillInBlankAttempts/{fillInBlankAttemptId} {
-      allow get: if isOwner(userId);
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isOwner(userId) && resource.data.userId == request.resource.data.userId;
-      allow delete: if isExistingOwner(userId);
+      allow get, list, create, update, delete: if isOwner(userId);
     }
 
     function isSignedIn() {
