@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useRouter } from 'next/navigation';
 import { Header } from '@/components/spellbound/Header';
 import { Loader2, Star, Award } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 type CompletedLevels = {
     easy?: number;
@@ -68,13 +69,18 @@ export default function AccountPage() {
     );
   }
 
+  const initial = user.email ? user.email.charAt(0).toUpperCase() : '?';
+
   // If the user is loaded and exists, show the account page.
   return (
     <main className="min-h-screen flex flex-col items-center p-4 bg-background">
       <div className="w-full max-w-4xl mx-auto pt-8">
         <Header />
         <Card className="w-full max-w-md mx-auto">
-          <CardHeader>
+          <CardHeader className="items-center text-center">
+            <Avatar className="w-20 h-20 text-3xl mb-4">
+              <AvatarFallback>{initial}</AvatarFallback>
+            </Avatar>
             <CardTitle>My Account</CardTitle>
             <CardDescription>Manage your account settings.</CardDescription>
           </CardHeader>

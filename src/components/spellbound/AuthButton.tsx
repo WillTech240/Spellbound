@@ -3,7 +3,8 @@
 import { useUser } from '@/firebase';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { User as UserIcon, LogIn } from 'lucide-react';
+import { LogIn } from 'lucide-react';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 
 export function AuthButton() {
   const { user, isUserLoading } = useUser();
@@ -13,12 +14,12 @@ export function AuthButton() {
   }
 
   if (user) {
+    const initial = user.email ? user.email.charAt(0).toUpperCase() : '?';
     return (
       <Link href="/account" passHref>
-        <Button variant="outline" size="icon">
-          <UserIcon />
-          <span className="sr-only">Account</span>
-        </Button>
+        <Avatar className="cursor-pointer">
+          <AvatarFallback>{initial}</AvatarFallback>
+        </Avatar>
       </Link>
     );
   }
